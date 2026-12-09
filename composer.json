@@ -24,7 +24,7 @@
         "bearframework/emails-addon": "1.*",
         "ivopetkov/form-bearframework-addon": "1.*",
         "ivopetkov/form-elements-bearframework-addon": "2.*",
-        "ivopetkov/rate-limiter-bearframework-addon": "1.*"
+        "ivopetkov/rate-limiter-bearframework-addon": "2.*"
     },
     "require-dev": {
         "bearcms/addon-tests": "1.*"

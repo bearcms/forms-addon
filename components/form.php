@@ -129,7 +129,7 @@ $form->onSubmit = function ($values) use (&$form, $app, $fields, $formID, $formM
         $form->throwError(__('bearcms-forms.form.disabled'));
     }
 
-    if (!$app->rateLimiter->logIP('bearcms-form', ['2/m', '20/h'])) {
+    if (!$app->rateLimiter->attemptByIP('bearcms-form', ['2/m', '20/h'])) {
         $form->throwError(__('bearcms-forms.form.tooMany'));
     }
 
