@@ -485,7 +485,24 @@ $app->bearCMS->addons
                 return $app->forms->responses->exists($data['id']);
             });
 
-            $formResponseToHumanReadableArray = function (BearCMS\Forms\Models\Responses\Response $response) use ($app) {
+            $removeLabelLinks = function (string $value): string {
+                $openedLinkExpression = '/\{link=([^\}]+)\}/';
+                $openedLinksCount = preg_match_all($openedLinkExpression, $value, $matches);
+                $closedLinksCount = preg_match_all('/\{\/link\}/', $value, $matches);
+                if ($openedLinksCount > 0 && $openedLinksCount === $closedLinksCount) {
+                    $value = preg_replace_callback(
+                        $openedLinkExpression,
+                        function ($matches) {
+                            return '';
+                        },
+                        $value
+                    );
+                    $value = str_replace('{/link}', '', $value);
+                }
+                return $value;
+            };
+
+            $formResponseToHumanReadableArray = function (BearCMS\Forms\Models\Responses\Response $response) use ($app, $removeLabelLinks) {
                 $result = [];
                 $getNumberFromID = function (string $id): string {
                     $idParts = explode('-', $id);
@@ -495,7 +512,7 @@ $app->bearCMS->addons
                 $result[__('bearcms-forms.dataExport.form')] = (string)$response->formName;
                 $result[__('bearcms-forms.dataExport.date')] = $app->localization->formatDate($response->date, ['date', 'time', 'year']);
                 foreach ($response->valueDetails as $value) {
-                    $result[$value['name']] = $value['value'];
+                    $result[$removeLabelLinks($value['name'])] = $removeLabelLinks($value['value']);
                 }
                 return $result;
             };
